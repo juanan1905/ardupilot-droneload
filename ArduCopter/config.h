@@ -251,7 +251,11 @@
 #ifndef MODE_TURTLE_ENABLED
 # define MODE_TURTLE_ENABLED HAL_DSHOT_ENABLED && FRAME_CONFIG != HELI_FRAME
 #endif
-
+//////////////////////////////////////////////////////////////////////////////
+// DroneLoad - allow vehicle to fly in a zigzag manner with predefined point A B
+#ifndef MODE_DRONELOAD_ENABLED
+# define MODE_DRONELOAD_ENABLED 1
+#endif
 //////////////////////////////////////////////////////////////////////////////
 // Flowhold - use optical flow to hover in place
 #ifndef MODE_FLOWHOLD_ENABLED

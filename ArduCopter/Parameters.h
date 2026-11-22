@@ -544,6 +544,10 @@ public:
     AP_Enum<ModeThrow::ThrowType> throw_type;
 #endif
 
+#if MODE_DRONELOAD_ENABLED
+    AP_Float takeoffhold_alt_m;
+#endif
+
 #if AP_GROUNDEFFECT_ENABLED
     // ground effect detector
     AP_GroundEffect ground_effect;
@@ -741,6 +745,26 @@ public:
 
 #if MODE_FLIP_ENABLED
     void *mode_flip_ptr;
+#endif
+
+#if MODE_DRONELOAD_ENABLED
+    AP_Float _takeoffhold_alt_m;
+    AP_Float takeoffhold_hdg_deg;
+    AP_Float takeoffhold_lean_deg;
+    AP_Float takeoffhold_time_s;
+    AP_Int8 DLD_ARUCO;
+
+    AP_Float DLD_UP_M;
+    AP_Float DLD_DOWN_M;
+    AP_Float DLD_FWD_M;
+    AP_Float DLD_RIGHT_M;
+    AP_Float DLD_LEFT_M;
+
+    AP_Float DLD_SPEED_MS;
+
+    AP_Float max_speed_ne_ms;
+    AP_Float max_accel_ne_mss;
+
 #endif
 
 };

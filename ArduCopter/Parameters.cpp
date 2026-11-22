@@ -28,7 +28,7 @@
 // 6 here is AP_Motors::MOTOR_FRAME_HELI
 #define DEFAULT_FRAME_CLASS 6
 #else
-#define DEFAULT_FRAME_CLASS 0
+#define DEFAULT_FRAME_CLASS 1
 #endif
 
 const AP_Param::Info Copter::var_info[] = {
@@ -150,7 +150,7 @@ const AP_Param::Info Copter::var_info[] = {
     // @Param: FLTMODE1
     // @DisplayName: Flight Mode 1
     // @Description: Flight mode when pwm of Flightmode channel(FLTMODE_CH) is <= 1230
-    // @Values: 0:Stabilize,1:Acro,2:AltHold,3:Auto,4:Guided,5:Loiter,6:RTL,7:Circle,9:Land,11:Drift,13:Sport,14:Flip,15:AutoTune,16:PosHold,17:Brake,18:Throw,19:Avoid_ADSB,20:Guided_NoGPS,21:Smart_RTL,22:FlowHold,23:Follow,24:ZigZag,25:SystemID,26:Heli_Autorotate,27:Auto RTL,28:Turtle
+    // @Values: 0:Stabilize,1:Acro,2:AltHold,3:Auto,4:Guided,5:Loiter,6:RTL,7:Circle,9:Land,11:Drift,13:Sport,14:Flip,15:AutoTune,16:PosHold,17:Brake,18:Throw,19:Avoid_ADSB,20:Guided_NoGPS,21:Smart_RTL,22:FlowHold,23:Follow,24:ZigZag,25:SystemID,26:Heli_Autorotate,27:Auto RTL,28:Turtle,29:DroneLoad
     // @User: Standard
     GARRAY(flight_modes, 0, "FLTMODE1", (uint8_t)FLIGHT_MODE_1),
 
@@ -234,7 +234,7 @@ const AP_Param::Info Copter::var_info[] = {
     // @Values: 0:Plus, 1:X, 2:V, 3:H, 4:V-Tail, 5:A-Tail, 10:Y6B, 11:Y6F, 12:BetaFlightX, 13:DJIX, 14:ClockwiseX, 15: I, 18: BetaFlightXReversed, 19:Y4
     // @User: Standard
     // @RebootRequired: True
-    GSCALAR(frame_type, "FRAME_TYPE", HAL_FRAME_TYPE_DEFAULT),
+    GSCALAR(frame_type, "FRAME_TYPE", 1), // Changed HAL_FRAME_TYPE_DEFAULT to 1 so that the default frame type is X for multicopters.  
 
     // @Group: ARMING_
     // @Path: ../libraries/AP_Arming/AP_Arming.cpp
@@ -991,7 +991,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     // @Path: ../libraries/AC_AttitudeControl/AC_WeatherVane.cpp
     AP_SUBGROUPINFO(weathervane, "WVANE_", 59, ParametersG2, AC_WeatherVane),
 #endif
-
     // ID 60 is reserved for the SHIP_OPS
 
     // extend to a new group
@@ -1192,6 +1191,97 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     AP_SUBGROUPPTR(mode_flip_ptr, "FLIP_", 23, ParametersG2, ModeFlip),
 #endif
 
+#if MODE_DRONELOAD_ENABLED
+    // @Param: TKOFFH_ALT
+    // @DisplayName: Takeoff-hold altitude
+    // @Description: Altitude above the takeoff point that DroneLoad mode climbs to before holding
+    // @Units: m
+    // @Range: 1 50
+    // @User: Standard
+    AP_GROUPINFO("TKOFFH_ALT", 25, ParametersG2, takeoffhold_alt_m, 5.0f),
+
+    // @Param: TKOFFH_HDG
+    // @DisplayName: DroneLoad heading
+    // @Description: Compass heading flown after takeoff
+    // @Units: deg
+    // @Range: 0 360
+    // @User: Standard
+    AP_GROUPINFO("TKOFFH_HDG", 26, ParametersG2, takeoffhold_hdg_deg, 0.0f),
+
+    // @Param: TKOFFH_LEAN
+    // @DisplayName: DroneLoad forward lean angle
+    // @Units: deg
+    // @Range: 0 15
+    // @User: Standard
+    AP_GROUPINFO("TKOFFH_LEAN", 27, ParametersG2, takeoffhold_lean_deg, 5.0f),
+
+    // @Param: TKOFFH_TIME
+    // @DisplayName: DroneLoad forward time
+    // @Units: s
+    // @Range: 0 60
+    // @User: Standard
+    AP_GROUPINFO("TKOFFH_TIME", 28, ParametersG2, takeoffhold_time_s, 5.0f),
+
+        // @Param: DLD_ARUCO
+    // @DisplayName: DroneLoad ArUco command
+    // @Description: Move to run: 1=up 2=down 3=forward 4=right 5=left. Reset to 0 by the mode after starting the move
+    // @Range: 0 5
+    // @User: Standard
+    AP_GROUPINFO("DLD_ARUCO", 29, ParametersG2, DLD_ARUCO, 0),
+
+    // @Param: DLD_UP_M
+    // @DisplayName: DroneLoad up distance
+    // @Units: m
+    // @Range: 0 10
+    // @User: Standard
+    AP_GROUPINFO("DLD_UP_M", 30, ParametersG2, DLD_UP_M, 1.0f),
+
+    // @Param: DLD_DOWN_M
+    // @DisplayName: DroneLoad down distance
+    // @Units: m
+    // @Range: 0 10
+    // @User: Standard
+    AP_GROUPINFO("DLD_DOWN_M", 31, ParametersG2, DLD_DOWN_M, 1.0f),
+    // @Param: DLD_FWD_M
+    // @DisplayName: DroneLoad forward distance
+    // @Units: m
+    // @Range: 0 10
+    // @User: Standard
+    AP_GROUPINFO("DLD_FWD_M", 32, ParametersG2, DLD_FWD_M, 1.0f),
+    // @Param: DLD_RIGHT_M
+    // @DisplayName: DroneLoad right distance
+    // @Units: m
+    // @Range: 0 10
+    // @User: Standard
+    AP_GROUPINFO("DLD_RIGHT_M", 33, ParametersG2, DLD_RIGHT_M, 1.0f),
+    // @Param: DLD_LEFT_M
+    // @DisplayName: DroneLoad left distance
+    // @Units: m
+    // @Range: 0 10
+    // @User: Standard
+    AP_GROUPINFO("DLD_LEFT_M", 34, ParametersG2, DLD_LEFT_M, 1.0f),
+
+    // @Param: DLD_SPEED_MS
+    // @DisplayName: DroneLoad move speed
+    // @Units: m/s
+    // @Range: 0.1 3
+    // @User: Standard
+    AP_GROUPINFO("DLD_SPEED_MS", 35, ParametersG2, DLD_SPEED_MS, 0.5f),
+
+    // @Param: DLD_SPEED_MS
+    // @DisplayName: DroneLoad move speed
+    // @Units: m/s
+    // @Range: 0.1 3
+    // @User: Standard
+    AP_GROUPINFO("max_speed_ne_ms", 36, ParametersG2, max_speed_ne_ms, 0.5f),
+
+    // @Param: max_accel_ne_mss
+    // @DisplayName: DroneLoad horizontal acceleration
+    // @Units: m/s^2
+    // @Range: 0.1 5
+    // @User: Standard
+    AP_GROUPINFO("max_accel_ne_mss", 37, ParametersG2, max_accel_ne_mss, 2.5f),
+#endif
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND

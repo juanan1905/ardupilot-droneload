@@ -101,6 +101,7 @@ public:
         AUTOROTATE =   26,  // Autonomous autorotation
         AUTO_RTL =     27,  // Auto RTL, this is not a true mode, AUTO will report as this mode if entered to perform a DO_LAND_START Landing sequence
         TURTLE =       28,  // Flip over after crash
+        DRONELOAD =    29,  // Mode designed for autonomous navigation using cameras and dodging obstacles
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
@@ -2173,6 +2174,61 @@ private:
         LANDED_INIT,
         LANDED,
     } current_phase;
+
+};
+#endif
+
+#if MODE_DRONELOAD_ENABLED
+class ModeDroneLoad : public Mode {
+public:
+    using Mode::Mode;
+
+    Number mode_number() const override { return Number::DRONELOAD; }
+
+    bool init(bool ignore_checks) override;
+
+    void run() override;
+//    void exit() override;
+
+    bool requires_position() const override { return true; }
+    bool is_autopilot() const override { return true; }
+    bool has_manual_throttle() const override { return false; }
+    bool allows_arming (AP_Arming::Method method) const override { return true; }
+
+    bool is_taking_off() const override { return _state == State::Takeoff; }
+
+    static const struct AP_Param::GroupInfo var_info[];
+
+protected:
+    const char *name() const override { return "DroneLoad"; }
+    const char *name4() const override { return "DrLo"; }
+
+private:
+    enum class State { Ground, Takeoff, Hold, Forward, Move };
+    enum class MoveDir {None, Up, Down, Forward, Left, Right};
+    State _state;
+
+    bool start_move(int8_t dir);
+    void move_run();
+    void forward_run();
+    void ground_run();
+    void takeoff_run();
+    void hold_run();
+    bool start_takeoff();
+    void horizontal_move_step(float rate_ms);
+
+    AP_Float _takeoff_alt_m;   
+    uint32_t _forward_start_ms;  
+    AP_Float takeoffhold_hdg_deg;
+    AP_Float takeoffhold_lean_deg;
+    AP_Float takeoffhold_time_s;   
+    uint32_t _armed_since_ms;
+
+    MoveDir _move_dir;
+    float    _move_target_m;     // distance to travel
+    float    _move_done_m;       // distance commanded so far
+    Vector2f _move_dir_ne;       // unit vector, horizontal moves (north, east)
+    float    _move_yaw_rad;      // heading held during the move
 
 };
 #endif

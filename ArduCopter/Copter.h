@@ -226,6 +226,7 @@ public:
     friend class ModeZigZag;
     friend class ModeAutorotate;
     friend class ModeTurtle;
+    friend class ModeDroneLoad;
 
     friend class _AutoTakeoff;
 
@@ -1050,6 +1051,9 @@ private:
 #endif
 #if MODE_AUTO_ENABLED
     ModeAuto mode_auto;
+#endif
+#if MODE_DRONELOAD_ENABLED
+    ModeDroneLoad mode_droneload;
 #endif
 #if AUTOTUNE_ENABLED
     ModeAutoTune mode_autotune;
