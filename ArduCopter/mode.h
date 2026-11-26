@@ -2204,7 +2204,7 @@ protected:
     const char *name4() const override { return "DrLo"; }
 
 private:
-    enum class State { Ground, Takeoff, Hold, Forward, Move };
+    enum class State { Ground, Takeoff, Hold, Forward, Move, Scanyaw};
     enum class MoveDir {None, Up, Down, Forward, Left, Right};
     State _state;
 
@@ -2216,6 +2216,8 @@ private:
     void hold_run();
     bool start_takeoff();
     void horizontal_move_step(float rate_ms);
+    void scanyaw_run();
+    bool aruco_run();
 
     AP_Float _takeoff_alt_m;   
     uint32_t _forward_start_ms;  
@@ -2229,6 +2231,7 @@ private:
     float    _move_done_m;       // distance commanded so far
     Vector2f _move_dir_ne;       // unit vector, horizontal moves (north, east)
     float    _move_yaw_rad;      // heading held during the move
+    bool _scan_started = false; 
 
 };
 #endif

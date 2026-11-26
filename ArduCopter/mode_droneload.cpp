@@ -34,6 +34,8 @@ bool ModeDroneLoad::init(bool ignore_checks)
     pos_control->NE_set_correction_speed_accel_m(g2.max_speed_ne_ms, g2.max_accel_ne_mss);
 
     _state = is_disarmed_or_landed() ? State::Ground : State::Hold;
+
+    _scan_started = false; 
     return true;
 }
 
@@ -47,6 +49,7 @@ void ModeDroneLoad::run()
     case State::Hold:    hold_run();    break;
     case State::Forward: forward_run(); break;
     case State::Move: move_run(); break;
+    case State::Scanyaw: scanyaw_run(); break;
     }
 }
 
@@ -142,6 +145,36 @@ void ModeDroneLoad::hold_run()
 
     pos_control->D_set_pos_target_from_climb_rate_ms(0.0f);   // zero rate = hold altitude
     pos_control->D_update_controller();
+}
+
+bool ModeDroneLoad::aruco_run()
+{
+    // Simulated / mock ArUco input via DLD_ARUCO while no camera is connected:
+    // 1..5 -> relative move directions (Up, Down, Forward, Right, Left)
+    // 9    -> "nothing found yet", turn around via Scanyaw to look for something
+    const int8_t id = g2.DLD_ARUCO.get();
+    if (id == 0) {
+        return false;
+    }
+
+    // Consume the ID so it does not re-trigger on the next loop tick
+    g2.DLD_ARUCO.set_and_notify(0);
+
+    if (id == 9) {
+        _scan_started = false;
+        _state = State::Scanyaw;
+        gcs().send_text(MAV_SEVERITY_INFO, "DRONELOAD: no marker found, scanning yaw");
+        return true;
+    }
+
+    if (start_move(id)) {
+        _scan_started = false;
+        _state = State::Move;
+        move_run();
+        return true;
+    }
+
+    return false;
 }
 
 void ModeDroneLoad::forward_run()
@@ -280,4 +313,58 @@ void ModeDroneLoad::horizontal_move_step(float rate_ms)
     pos_control->D_set_pos_target_from_climb_rate_ms(0.0f);
     pos_control->D_update_controller();
 }
+
+void ModeDroneLoad::scanyaw_run()
+{
+    if (!motors->armed() || !motors->get_interlock()) {
+        _scan_started = false;
+        make_safe_ground_handling();
+        _state = State::Ground;
+        return;
+    }
+
+    // If a new Aruco arrives while turning it will stop scanning and execute the order
+    if (aruco_run()) {
+        return;
+    }
+
+    if (!_scan_started) {
+        _scan_started = true;
+        _scan_start_ms = AP_HAL::millis();
+        _scan_last_yaw_rad = ahrs.get_yaw_rad();
+        _scan_accum_rad = 0.0f;
+        _scan_target_rad = radians(fabsf(g2.DLD_SCAN_DEG.get()));
+        _scan_yaw_rate_rads = 0.4f;
+    }
+
+    const float curr_yaw_rad = ahrs.get_yaw_rad();
+    const float delta_yaw_rad = wrap_PI(curr_yaw_rad - _scan_last_yaw_rad);
+    _scan_accum_rad += fabsf(delta_yaw_rad);
+    _scan_last_yaw_rad = curr_yaw_rad;
+
+    if (_scan_accum_rad >= _scan_target_rad) {
+        _scan_started = false; 
+        _state = State::Hold;
+        return;
+    }
+
+    // Maintains XY position and height
+    motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
+    
+    pos_control->D_set_pos_target_from_climb_rate_ms(0.0f);
+    pos_control->D_update_controller();
+
+    if (!pos_control->NE_is_active()) {
+        pos_control->NE_init_controller();
+    }
+
+    pos_control->set_vel_desired_NE_ms(Vector2f(0.0f, 0.0f));
+    pos_control->NE_update_controller();
+
+    // Commands thrust vector and yaw rotation rate
+    const Vector3f thrust_vec = pos_control->get_thrust_vector();
+    attitude_control->input_thrust_vector_rate_heading_rads(thrust_vec, _scan_yaw_rate_rads);
+
+}
+
 #endif // MODE_DRONELOAD_ENABLED

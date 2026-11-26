@@ -765,6 +765,8 @@ public:
     AP_Float max_speed_ne_ms;
     AP_Float max_accel_ne_mss;
 
+    AP_Float DLD_SCAN_DEG;
+
 #endif
 
 };

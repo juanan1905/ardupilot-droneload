@@ -1281,6 +1281,13 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     // @Range: 0.1 5
     // @User: Standard
     AP_GROUPINFO("max_accel_ne_mss", 37, ParametersG2, max_accel_ne_mss, 2.5f),
+
+    // @Param: DLD_SCAN_DEG
+    // @DisplayName: DroneLoad horizontal acceleration
+    // @Units: m/s^2
+    // @Range: 0.1 5
+    // @User: Standard
+    AP_GROUPINFO("DLD_SCAN_DEG", 37, ParametersG2, DLD_SCAN_DEG, 360f),
 #endif
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
