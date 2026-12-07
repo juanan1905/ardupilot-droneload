@@ -767,8 +767,8 @@ public:
 
     AP_Float DLD_SCAN_DEG;
 
-#endif
-
 };
+
+#endif
 
 extern const AP_Param::Info        var_info[];

@@ -2204,8 +2204,9 @@ protected:
     const char *name4() const override { return "DrLo"; }
 
 private:
-    enum class State { Ground, Takeoff, Hold, Forward, Move, Scanyaw};
+    enum class State { Ground, Takeoff, Hold, Forward, Move, Scanyaw, NavPath, WindowGate, ObstacleSteer};
     enum class MoveDir {None, Up, Down, Forward, Left, Right};
+    enum class WindowPhase : uint8_t {None = 0, Centering, Crossing}; 
     State _state;
 
     bool start_move(int8_t dir);
@@ -2218,6 +2219,11 @@ private:
     void horizontal_move_step(float rate_ms);
     void scanyaw_run();
     bool aruco_run();
+    bool rc_manual_override_active() const;
+    bool cam_path_clear() const;
+    void navpath_run();
+    void windowgate_run();
+    void obstacle_steer_run();
 
     AP_Float _takeoff_alt_m;   
     uint32_t _forward_start_ms;  
@@ -2231,7 +2237,49 @@ private:
     float    _move_done_m;       // distance commanded so far
     Vector2f _move_dir_ne;       // unit vector, horizontal moves (north, east)
     float    _move_yaw_rad;      // heading held during the move
+    
     bool _scan_started = false; 
+    uint32_t _scan_start_ms = 0;
+    float    _scan_last_yaw_rad = 0.0f;
+    float    _scan_accum_rad = 0.0f;
+    float    _scan_target_rad = 0.0f;
+    float    _scan_yaw_rate_rads = 0.0f;
 
+    struct CameraNavCommand {
+        bool     valid = false;
+        float    yaw_offset_rad = 0.0f;
+        float    clearance = 0.0f;
+        float    speed_scale = 0.5f;
+        uint32_t last_update_ms = 0;
+    };
+
+    // Camera navigation state
+    CameraNavCommand _cam_nav;
+    
+struct WindowGateCommand {
+    bool        active = false;         // true when window gate 1..4 is being executed
+    WindowPhase phase = WindowPhase::None;
+    float       offset_right_m = 0.0f;  // + right, - left relative to drone body frame
+    float       offset_up_m = 0.0f;     // + up, - down relative to drone body frame
+    float       dist_to_window_m = 1.5f;// distance to window plane
+    float       pass_through_m = 1.5f;  // extra distance to clear through the window
+    float       moved_through_m = 0.0f; // progress during Crossing phase
+    float       locked_yaw_rad = 0.0f;  // heading locked before flying straight through
+    uint32_t    last_update_ms = 0;
+};
+
+    WindowGateCommand _window;
+
+    struct ObstacleDistanceCommand {
+        bool     valid = false;
+        float    front_m = 99.0f;
+        float    left_m = 99.0f;
+        float    right_m = 99.0f;
+        float    closest_m = 99.0f;
+        float    closest_yaw_rad = 0.0f;
+        uint32_t last_update_ms = 0;
+    };
+
+    ObstacleDistanceCommand _obs_dist;
 };
 #endif
