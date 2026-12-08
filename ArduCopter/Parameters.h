@@ -748,7 +748,6 @@ public:
 #endif
 
 #if MODE_DRONELOAD_ENABLED
-    AP_Float _takeoffhold_alt_m;
     AP_Float takeoffhold_hdg_deg;
     AP_Float takeoffhold_lean_deg;
     AP_Float takeoffhold_time_s;
@@ -766,9 +765,7 @@ public:
     AP_Float max_accel_ne_mss;
 
     AP_Float DLD_SCAN_DEG;
-
-};
-
 #endif
+};
 
 extern const AP_Param::Info        var_info[];

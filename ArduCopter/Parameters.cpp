@@ -1198,7 +1198,7 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     // @Units: m
     // @Range: 1 50
     // @User: Standard
-    AP_GROUPINFO("TKOFFH_ALT", 25, ParametersG2, takeoffhold_alt_m, 5.0f),
+    AP_GROUPINFO("TKOFFH_ALT", 25, ParametersG2, takeoffhold_alt_m, 2.0f),
 
     // @Param: TKOFFH_HDG
     // @DisplayName: DroneLoad heading
@@ -1225,7 +1225,7 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
         // @Param: DLD_ARUCO
     // @DisplayName: DroneLoad ArUco command
     // @Description: Move to run: 1=up 2=down 3=forward 4=right 5=left. Reset to 0 by the mode after starting the move. 9 is for scan yaw.
-    // @Range: 0 10
+    // @Range: 0 20
     // @User: Standard
     AP_GROUPINFO("DLD_ARUCO", 29, ParametersG2, DLD_ARUCO, 0),
 
@@ -1287,7 +1287,7 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     // @Units: m/s^2
     // @Range: 0.1 5
     // @User: Standard
-    AP_GROUPINFO("DLD_SCAN_DEG", 37, ParametersG2, DLD_SCAN_DEG, 360.0f),
+    AP_GROUPINFO("DLD_SCAN_DEG", 38, ParametersG2, DLD_SCAN_DEG, 360.0f),
 #endif
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 

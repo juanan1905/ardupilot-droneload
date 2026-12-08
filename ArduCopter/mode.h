@@ -2204,7 +2204,7 @@ protected:
     const char *name4() const override { return "DrLo"; }
 
 private:
-    enum class State { Ground, Takeoff, Hold, Forward, Move, Scanyaw, NavPath, WindowGate, ObstacleSteer};
+    enum class State { Ground, Takeoff, Hold, Forward, Move, Scanyaw, NavPath, WindowGate, ObstacleSteer, Waypoint};
     enum class MoveDir {None, Up, Down, Forward, Left, Right};
     enum class WindowPhase : uint8_t {None = 0, Centering, Crossing}; 
     State _state;
@@ -2224,6 +2224,8 @@ private:
     void navpath_run();
     void windowgate_run();
     void obstacle_steer_run();
+    bool start_waypoint(float fwd_m, float right_m, float up_m);
+    void waypoint_run();
 
     AP_Float _takeoff_alt_m;   
     uint32_t _forward_start_ms;  
@@ -2281,5 +2283,11 @@ struct WindowGateCommand {
     };
 
     ObstacleDistanceCommand _obs_dist;
+
+    float _wp_yaw_rad = 0.0f;
+    Vector2f _wp_total_ne_m{0.0f, 0.0f};
+    Vector2f _wp_moved_ne_m{0.0f, 0.0f};
+    float _wp_target_up_m = 0.0f;
+    float _wp_moved_up_m = 0.0f;
 };
 #endif
